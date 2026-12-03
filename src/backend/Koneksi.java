@@ -1,99 +1,113 @@
+
 package backend;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.SQLException;
+
 public class Koneksi {
+
     private static Connection koneksi;
 
+    // ===============================
+    // KONEKSI DATABASE
+    // ===============================
     public static void bukaKoneksi() {
-        if (koneksi == null) {
-            try {
-                String url = "jdbc:mariadb://localhost:3306/db_pbo_tugasakhir";
+        try {
+            if (koneksi == null || koneksi.isClosed()) {
+
+                String url = "jdbc:mysql://localhost:3306/db_pbo_go-kantin";
                 String user = "root";
                 String password = "pbo123";
 
-                Class.forName("org.mariadb.jdbc.Driver");
-                koneksi = DriverManager.getConnection(url, user, password);
+                Class.forName("com.mysql.cj.jdbc.Driver");
+
+                koneksi = DriverManager.getConnection(
+                    url, user, password
+                );
 
                 System.out.println("Koneksi database berhasil!");
-
-            } catch (ClassNotFoundException e) {
-                System.out.println("Driver MySQL tidak ditemukan!");
-                e.printStackTrace();
-
-            } catch (SQLException e) {
-                System.out.println("Koneksi ke database gagal!");
-                e.printStackTrace();
-            }
-        }
-    }
-
-    public static int insertQueryGetId(String query) {
-        bukaKoneksi();
-
-        if (koneksi == null) return -1;
-
-        int result = -1;
-
-        try {
-            Statement stmt = koneksi.createStatement();
-            stmt.executeUpdate(query, Statement.RETURN_GENERATED_KEYS);
-
-            ResultSet rs = stmt.getGeneratedKeys();
-
-            if (rs.next()) {
-                result = rs.getInt(1);
             }
 
-            rs.close();
-            stmt.close();
-
-        } catch (Exception e) {
+        } catch (ClassNotFoundException | SQLException e) {
+            System.out.println("Koneksi database gagal!");
             e.printStackTrace();
         }
-
-        return result;
     }
 
+    // ===============================
+    // INSERT, UPDATE, DELETE
+    // ===============================
     public static boolean executeQuery(String query) {
         bukaKoneksi();
 
         if (koneksi == null) return false;
 
-        boolean result = false;
+        try (Statement stmt = koneksi.createStatement()) {
 
-        try {
-            Statement stmt = koneksi.createStatement();
             stmt.executeUpdate(query);
+            return true;
 
-            result = true;
-            stmt.close();
-
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
+            return false;
         }
-
-        return result;
     }
 
+    // ===============================
+    // SELECT
+    // ===============================
     public static ResultSet selectQuery(String query) {
         bukaKoneksi();
 
         if (koneksi == null) return null;
 
-        ResultSet rs = null;
-
         try {
             Statement stmt = koneksi.createStatement();
-            rs = stmt.executeQuery(query);
+            return stmt.executeQuery(query);
 
-        } catch (Exception e) {
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // ===============================
+    // INSERT + AMBIL ID OTOMATIS
+    // ===============================
+    public static int insertQueryGetId(String query) {
+        bukaKoneksi();
+
+        if (koneksi == null) return -1;
+
+        try (Statement stmt = koneksi.createStatement()) {
+
+            stmt.executeUpdate(
+                query,
+                Statement.RETURN_GENERATED_KEYS
+            );
+
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
-        return rs;
+        return -1;
     }
+
+    // ===============================
+    // GET CONNECTION
+    // ===============================
     public static Connection getConnection() {
-    bukaKoneksi();
-    return koneksi;
-}
+        bukaKoneksi();
+        return koneksi;
+    }
 }
