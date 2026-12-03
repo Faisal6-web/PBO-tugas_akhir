@@ -3,7 +3,7 @@ package backend;
 import java.sql.*;
 
 public class Koneksi {
-    private static Connection koneksi;
+    static Connection koneksi;
 
  public static void bukaKoneksi() {
     if (koneksi == null) {
@@ -22,7 +22,7 @@ public class Koneksi {
          }
      }
 }
-
+ 
  public static int insertQueryGetId(String query) {
     bukaKoneksi();
     int num = 0;
@@ -78,4 +78,8 @@ public class Koneksi {
 
     return rs;
  }
+
+    static Connection getConnection() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

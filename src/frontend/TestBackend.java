@@ -1,13 +1,14 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package frontend;
 
-/**
- *
- * @author FAISAL
- */
 public class TestBackend {
-    
+    public static void main(String[] args) {
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            javax.swing.JFrame frameTest = new javax.swing.JFrame("Preview Dashboard Analitik");
+            frameTest.setDefaultCloseOperation(javax.swing.JFrame.EXIT_ON_CLOSE);
+            frameTest.setSize(1050, 700);
+            frameTest.setLocationRelativeTo(null);
+            frameTest.add(new PanelDashboardAnalitik());
+            frameTest.setVisible(true);
+        });
+    }
 }
