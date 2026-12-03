@@ -8,7 +8,7 @@ public class Koneksi {
  public static void bukaKoneksi() {
     if (koneksi == null) {
          try {
-             String url = "jdbc:mysql://localhost:3306/db_pbo_tugasakhir";
+             String url = "jdbc:mysql://localhost:3306/db_pbo_go-kantin";
              String user = "root";
              String password = "pbo123";
              Class.forName("com.mysql.cj.jdbc.Driver"); // new version
