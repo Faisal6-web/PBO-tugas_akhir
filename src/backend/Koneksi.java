@@ -10,38 +10,6 @@ public class Koneksi {
     private static Connection koneksi;
     private static String lastError = "";
 
-<<<<<<< HEAD
- public static void bukaKoneksi() {
-    if (koneksi == null) {
-         try {
-             String url = "jdbc:mysql://localhost:3306/db_pbo_tugasakhir";
-             String user = "root";
-             String password = "pbo123";
-             Class.forName("com.mysql.cj.jdbc.Driver"); // new version
-             koneksi = DriverManager.getConnection(url, user, password);
-         } catch (ClassNotFoundException e) {
-            System.out.println("Driver MySQL tidak ditemukan!");
-            e.printStackTrace();
-         } catch (SQLException e) {
-            System.out.println("Koneksi ke database gagal!");
-            e.printStackTrace();
-         }
-     }
-}
-
- public static int insertQueryGetId(String query) {
-    bukaKoneksi();
-    int num = 0;
-    int result = -1;
-
-    try {
-        Statement stmt = koneksi.createStatement();
-        num = stmt.executeUpdate(query, Statement.RETURN_GENERATED_KEYS);
-        ResultSet rs = stmt.getGeneratedKeys();
-
-        if (rs.next()) {
-            result = rs.getInt(1);
-=======
     public static void bukaKoneksi() {
         try {
             if (koneksi == null || koneksi.isClosed()) {
@@ -58,7 +26,6 @@ public class Koneksi {
         } catch (SQLException e) {
             lastError = "Koneksi ke database gagal: " + e.getMessage();
             koneksi = null;
->>>>>>> origin/pos-kasir-farhan
         }
     }
 
@@ -126,5 +93,9 @@ public class Koneksi {
     public static Connection getConnection() {
         bukaKoneksi();
         return koneksi;
+    }
+
+    public static Connection getKoneksi() {
+        return getConnection();
     }
 }
