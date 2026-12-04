@@ -247,6 +247,10 @@ public class FrmTransaksi extends javax.swing.JFrame {
         txtTo.setToolTipText("Format: dd/MM/yyyy");
     }
 
+    public void segarkan() {
+        loadData();
+    }
+
     private void loadData() {
         try {
             Long idProfil = safeGetIdProfilPenjual();
@@ -350,7 +354,8 @@ public class FrmTransaksi extends javax.swing.JFrame {
     }
 
     private Long safeGetIdProfilPenjual() {
-        return 1L; // Sementara hardcode, ganti pakai Session nanti
+        int id = backend.Sesi.getInstance().getIdProfilPenjual();
+        return id > 0 ? (long) id : 1L;
     }
 
     private String safe(String s) { return s == null ? "" : s.replace(";", ","); }

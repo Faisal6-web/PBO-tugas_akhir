@@ -32,6 +32,10 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
 
     private PanelKasirPOS panelKasirPOS;
     private AntrianPesananPanel panelAntrian;
+    private PanelDashboardAnalitik panelDashboard;
+    private FrmManajemenMenu frmMenu;
+    private FrmMutasiStok frmMutasi;
+    private FrmTransaksi frmTransaksi;
 
     public FrmUtama() {
         this(createDefaultAdmin());
@@ -68,12 +72,16 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
         panelKasirPOS = new PanelKasirPOS();
         panelAntrian = new AntrianPesananPanel();
         panelAntrian.setPengendali(this);
-        contentPanel.add(new PanelDashboardAnalitik(), "DASHBOARD");
+        panelDashboard = new PanelDashboardAnalitik();
+        frmMenu = new FrmManajemenMenu();
+        frmMutasi = new FrmMutasiStok();
+        frmTransaksi = new FrmTransaksi();
+        contentPanel.add(panelDashboard, "DASHBOARD");
         contentPanel.add(panelKasirPOS, "KASIR");
         contentPanel.add(bungkus(panelAntrian), "ANTREAN");
-        contentPanel.add(bungkus(new FrmManajemenMenu()), "MENU_STOK");
-        contentPanel.add(bungkus(new FrmMutasiStok()), "MUTASI");
-        contentPanel.add(bungkus(new FrmTransaksi()), "LAPORAN");
+        contentPanel.add(bungkus(frmMenu), "MENU_STOK");
+        contentPanel.add(bungkus(frmMutasi), "MUTASI");
+        contentPanel.add(bungkus(frmTransaksi), "LAPORAN");
         rightArea.add(contentPanel, BorderLayout.CENTER);
 
         add(rightArea, BorderLayout.CENTER);
@@ -105,8 +113,8 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
         addSidebarButton(navPanel, "MENU_STOK", "Manajemen Menu & Stok", true);
         addSidebarButton(navPanel, "MUTASI", "Mutasi Stok", true);
         addSidebarButton(navPanel, "LAPORAN", "Laporan Transaksi", true);
-        addSidebarButton(navPanel, "PENGATURAN_STAND", "Pengaturan Stand", false);
-        addSidebarButton(navPanel, "PROFIL_AKUN", "Profil Akun", false);
+        // addSidebarButton(navPanel, "PENGATURAN_STAND", "Pengaturan Stand", false);
+        // addSidebarButton(navPanel, "PROFIL_AKUN", "Profil Akun", false);
         addSidebarButton(navPanel, "LOGOUT", "Logout", false);
 
         sb.add(navPanel, BorderLayout.CENTER);
@@ -273,8 +281,15 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
             b.setFont(isActive ? FONT_MENU_BOLD : FONT_MENU);
         }
         contentCards.show(contentPanel, key);
-        if ("ANTREAN".equals(key)) {
-            panelAntrian.saatDitampilkan();
+        switch (key) {
+            case "DASHBOARD" -> panelDashboard.muatDataDashboard();
+            case "KASIR" -> panelKasirPOS.loadMenu();
+            case "ANTREAN" -> panelAntrian.saatDitampilkan();
+            case "MENU_STOK" -> frmMenu.segarkan();
+            case "MUTASI" -> frmMutasi.segarkan();
+            case "LAPORAN" -> frmTransaksi.segarkan();
+            default -> {
+            }
         }
     }
 

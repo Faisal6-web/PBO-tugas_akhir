@@ -277,6 +277,12 @@ private void muatComboKategori() {
     }
 }
 
+public void segarkan() {
+    muatComboPenjual();
+    muatComboKategori();
+    muatData();
+}
+
 private void muatData() {
     dataTampil.clear();
     dataTampil.addAll(backend.getSemuaProduk());

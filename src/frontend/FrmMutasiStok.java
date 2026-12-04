@@ -33,6 +33,10 @@ public class FrmMutasiStok extends javax.swing.JFrame {
     cmbJenis.setSelectedIndex(0);
     }
     
+    public void segarkan() {
+        tampilkanData();
+    }
+
     private void tampilkanData() {
 
     DefaultTableModel model =

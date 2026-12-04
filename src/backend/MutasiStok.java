@@ -187,7 +187,9 @@ public class MutasiStok {
           + " CONCAT('Penjualan ', t.kode_transaksi), t.tgl_transaksi "
           + " FROM detail_transaksi dt "
           + " JOIN transaksi t ON t.id_transaksi = dt.id_transaksi "
-          + " WHERE t.status_transaksi <> 'dibatalkan'"
+          + " WHERE t.status_transaksi <> 'dibatalkan' "
+          + " AND NOT EXISTS (SELECT 1 FROM mutasi_stok ms2 "
+          + "   WHERE ms2.keterangan = CONCAT('Penjualan ', t.kode_transaksi))"
           + ") riwayat ";
 
     // Mengambil seluruh riwayat mutasi, termasuk penjualan yang sudah tersimpan di transaksi
