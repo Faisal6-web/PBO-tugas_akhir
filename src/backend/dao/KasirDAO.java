@@ -10,33 +10,39 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Konsep PBO - Polymorphism (Interface Implementation):
+ * Mengimplementasikan kontrak IKasirDAO dengan logika JDBC/MySQL spesifik
+ * dan melakukan override pada seluruh method interface.
+ */
 public class KasirDAO implements IKasirDAO {
 
     @Override
     public List<MenuKasir> getDaftarMenuKasir() {
         List<MenuKasir> list = new ArrayList<>();
         Connection conn = Koneksi.getConnection();
-        if (conn == null) return list;
+        if (conn == null) {
+            return list;
+        }
 
-        String sql = "SELECT p.id_produk, vp.id_varian_produk, " +
-                     "CASE WHEN vp.nama_varian = 'Reguler' OR vp.nama_varian = 'Biasa' " +
-                     "     THEN p.nama_produk ELSE CONCAT(p.nama_produk, ' (', vp.nama_varian, ')') END AS nama_menu, " +
-                     "kp.nama_kategori, vp.harga_satuan, vp.stok " +
-                     "FROM varian_produk vp " +
-                     "JOIN produk p ON vp.id_produk = p.id_produk " +
-                     "JOIN kategori_produk kp ON p.id_kategori_produk = kp.id_kategori_produk " +
-                     "WHERE p.status_produk = 'aktif' AND vp.status_aktif = 1 " +
-                     "ORDER BY p.nama_produk ASC";
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        String sql = "SELECT p.id_produk, vp.id_varian_produk, "
+                + "CASE WHEN vp.nama_varian = 'Reguler' OR vp.nama_varian = 'Biasa' "
+                + "     THEN p.nama_produk ELSE CONCAT(p.nama_produk, ' (', vp.nama_varian, ')') END AS nama_menu, "
+                + "kp.nama_kategori, vp.harga_satuan, vp.stok "
+                + "FROM varian_produk vp "
+                + "JOIN produk p ON vp.id_produk = p.id_produk "
+                + "JOIN kategori_produk kp ON p.id_kategori_produk = kp.id_kategori_produk "
+                + "WHERE p.status_produk = 'aktif' AND vp.status_aktif = 1 "
+                + "ORDER BY p.nama_produk ASC";
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(new MenuKasir(
-                    rs.getLong("id_produk"),
-                    rs.getLong("id_varian_produk"),
-                    rs.getString("nama_menu"),
-                    rs.getString("nama_kategori"),
-                    rs.getBigDecimal("harga_satuan"),
-                    rs.getInt("stok")
+                        rs.getLong("id_produk"),
+                        rs.getLong("id_varian_produk"),
+                        rs.getString("nama_menu"),
+                        rs.getString("nama_kategori"),
+                        rs.getBigDecimal("harga_satuan"),
+                        rs.getInt("stok")
                 ));
             }
         } catch (SQLException e) {
@@ -48,7 +54,9 @@ public class KasirDAO implements IKasirDAO {
     @Override
     public boolean kurangiStokTransaksi(List<ItemNotaPOS> items) {
         Connection conn = Koneksi.getConnection();
-        if (conn == null) return false;
+        if (conn == null) {
+            return false;
+        }
 
         String sql = "UPDATE varian_produk SET stok = stok - ? WHERE id_varian_produk = ? AND stok >= ?";
         try {

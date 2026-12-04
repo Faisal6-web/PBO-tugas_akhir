@@ -6,6 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.*;
 
+/**
+ * Konsep PBO - Inheritance & Composition:
+ * FrmUtama mewarisi (extends) JFrame dari Swing dan menyusun antarmuka
+ * menggunakan objek panel lain seperti PanelKasirPOS (has-a).
+ */
 public class FrmUtama extends JFrame {
 
     private static final Color BG_WHITE = Color.WHITE;

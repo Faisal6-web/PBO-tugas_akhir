@@ -2,7 +2,13 @@ package backend.model;
 
 import java.math.BigDecimal;
 
+/**
+ * Konsep PBO - Composition & Encapsulation:
+ * Class ini membungkus (has-a) objek MenuKasir bersama jumlah pembeliannya (qty)
+ * serta menghitung subtotal secara mandiri melalui method getSubtotal().
+ */
 public class ItemNotaPOS {
+
     private final MenuKasir menu;
     private int qty;
 
@@ -11,9 +17,17 @@ public class ItemNotaPOS {
         this.qty = qty;
     }
 
-    public MenuKasir getMenu() { return menu; }
-    public int getQty() { return qty; }
-    public void setQty(int qty) { this.qty = qty; }
+    public MenuKasir getMenu() {
+        return menu;
+    }
+
+    public int getQty() {
+        return qty;
+    }
+
+    public void setQty(int qty) {
+        this.qty = qty;
+    }
 
     public BigDecimal getSubtotal() {
         return menu.getHargaSatuan().multiply(BigDecimal.valueOf(qty));

@@ -2,7 +2,13 @@ package backend.model;
 
 import java.math.BigDecimal;
 
+/**
+ * Konsep PBO - Encapsulation:
+ * Atribut dibuat private dan hanya diakses/diubah melalui getter dan setter
+ * dengan validasi (misal stok tidak boleh bernilai negatif).
+ */
 public class MenuKasir {
+
     private long idProduk;
     private long idVarianProduk;
     private String namaMenu;
@@ -19,15 +25,34 @@ public class MenuKasir {
         this.stok = stok;
     }
 
-    public long getIdProduk() { return idProduk; }
-    public long getIdVarianProduk() { return idVarianProduk; }
-    public String getNamaMenu() { return namaMenu; }
-    public String getNamaKategori() { return namaKategori; }
-    public BigDecimal getHargaSatuan() { return hargaSatuan; }
-    public int getStok() { return stok; }
+    public long getIdProduk() {
+        return idProduk;
+    }
+
+    public long getIdVarianProduk() {
+        return idVarianProduk;
+    }
+
+    public String getNamaMenu() {
+        return namaMenu;
+    }
+
+    public String getNamaKategori() {
+        return namaKategori;
+    }
+
+    public BigDecimal getHargaSatuan() {
+        return hargaSatuan;
+    }
+
+    public int getStok() {
+        return stok;
+    }
 
     public void setStok(int stok) {
-        if (stok < 0) throw new IllegalArgumentException("Stok tidak boleh negatif!");
+        if (stok < 0) {
+            throw new IllegalArgumentException("Stok tidak boleh negatif!");
+        }
         this.stok = stok;
     }
 }

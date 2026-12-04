@@ -17,6 +17,11 @@ import javax.swing.border.Border;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+/**
+ * Konsep PBO - Inheritance & Event-Driven Programming:
+ * Mewarisi JPanel untuk komponen GUI kasir dan menggunakan listener
+ * (ActionListener, DocumentListener) untuk merespons interaksi pengguna.
+ */
 public class PanelKasirPOS extends JPanel {
 
     private static final Color BG_CANVAS = new Color(247, 247, 247);
@@ -141,9 +146,20 @@ public class PanelKasirPOS extends JPanel {
         txtCariMenu = createInputField();
         txtCariMenu.setToolTipText("Cari menu...");
         txtCariMenu.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { renderMenuGrid(); }
-            @Override public void removeUpdate(DocumentEvent e) { renderMenuGrid(); }
-            @Override public void changedUpdate(DocumentEvent e) { renderMenuGrid(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                renderMenuGrid();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                renderMenuGrid();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                renderMenuGrid();
+            }
         });
 
         searchFilterRow.add(filterBar, BorderLayout.WEST);
@@ -225,9 +241,20 @@ public class PanelKasirPOS extends JPanel {
         txtUangDiterima.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         txtUangDiterima.setAlignmentX(Component.LEFT_ALIGNMENT);
         txtUangDiterima.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { updateKembalian(); }
-            @Override public void removeUpdate(DocumentEvent e) { updateKembalian(); }
-            @Override public void changedUpdate(DocumentEvent e) { updateKembalian(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                updateKembalian();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                updateKembalian();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                updateKembalian();
+            }
         });
 
         notaFooter.add(lblUang);
@@ -517,8 +544,8 @@ public class PanelKasirPOS extends JPanel {
                 struk.append("--------------------------------\n");
                 for (ItemNotaPOS item : keranjang) {
                     struk.append(item.getMenu().getNamaMenu())
-                         .append(" x").append(item.getQty())
-                         .append(" = ").append(rupiahFmt.format(item.getSubtotal())).append("\n");
+                            .append(" x").append(item.getQty())
+                            .append(" = ").append(rupiahFmt.format(item.getSubtotal())).append("\n");
                 }
                 struk.append("--------------------------------\n");
                 struk.append("Total     : ").append(rupiahFmt.format(total)).append("\n");

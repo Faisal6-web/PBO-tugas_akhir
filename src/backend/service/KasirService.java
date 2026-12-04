@@ -8,7 +8,14 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Konsep PBO - Separation of Concerns & Dependency Injection:
+ * Memisahkan logika bisnis/validasi transaksi dari layer UI dan DAO.
+ * Bergantung pada abstraksi IKasirDAO (bukan implementasi langsung)
+ * sehingga mudah diganti atau diuji (loose coupling).
+ */
 public class KasirService {
+
     private final IKasirDAO dao;
 
     public KasirService(IKasirDAO dao) {
