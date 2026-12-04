@@ -33,6 +33,14 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
                 return false;
             }
         });
+        tblAntrian.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    }
+        
+        private void muatData() {
+        DefaultTableModel model = (DefaultTableModel) tblAntrian.getModel();
+        model.setRowCount(0);
+        lblJumlah.setText("Total: " + tampil.size() + " pesanan");
+    }
         
         @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -303,4 +311,14 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
     private javax.swing.JTable tblAntrian;
     private javax.swing.JTextArea txtDetail;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    public void setPengendali(DashboardPengendali pengendali) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public void saatDitampilkan() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

@@ -398,6 +398,23 @@ ON pembayaran(id_transaksi);
 CREATE INDEX idx_pembayaran_status
 ON pembayaran(status_pembayaran);
 
+CREATE TABLE IF NOT EXISTS mutasi_stok (
+    id_mutasi BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_varian_produk BIGINT NOT NULL,
+    jenis_mutasi VARCHAR(30) NOT NULL,
+    jumlah INT NOT NULL,
+    stok_sebelum INT NOT NULL,
+    stok_sesudah INT NOT NULL,
+    petugas VARCHAR(100) NOT NULL,
+    keterangan TEXT,
+    waktu_mutasi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_mutasi_varian (id_varian_produk),
+    CONSTRAINT fk_mutasi_stok_varian
+        FOREIGN KEY (id_varian_produk)
+        REFERENCES varian_produk(id_varian_produk)
+        ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- isi data dummy --
 SET @id_pembeli_1 = (SELECT id_user FROM users ORDER BY id_user ASC LIMIT 1);
 SET @id_pembeli_2 = COALESCE((SELECT id_user FROM users ORDER BY id_user ASC LIMIT 1 OFFSET 1), @id_pembeli_1);

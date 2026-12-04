@@ -1,7 +1,8 @@
-
 package frontend;
 
 import backend.Koneksi;
+import backend.ManajemenMenu;
+import backend.MutasiStok;
 import backend.dao.KasirDAO;
 import backend.model.MenuKasir;
 import backend.service.KasirService;
@@ -26,6 +27,7 @@ public class TestBackend {
         tesHitungData();
         tesCrudRingan();
         tesBackendKasir();
+        tesMenuDanMutasiStok();
 
         System.out.println("\n=========================================");
 
@@ -67,7 +69,7 @@ public class TestBackend {
         }
     }
 
-    // 2. Tes daftar tabel
+    // 2. Tes daftar tabel (17 tabel wajib termasuk mutasi_stok)
     private static void tesDaftarTabel() {
 
         System.out.println("\n[2] Cek daftar tabel...");
@@ -98,7 +100,8 @@ public class TestBackend {
                 "users", "user_roles", "varian_produk",
                 "keranjang", "detail_keranjang",
                 "transaksi", "detail_transaksi",
-                "metode_pembayaran", "pembayaran"
+                "metode_pembayaran", "pembayaran",
+                "mutasi_stok"
             };
 
             boolean lengkap = true;
@@ -111,7 +114,7 @@ public class TestBackend {
             }
 
             if (lengkap) {
-                System.out.println("    -> OK");
+                System.out.println("    -> OK (17 tabel lengkap)");
             } else {
                 System.out.println("    -> GAGAL");
                 gagal++;
@@ -131,7 +134,7 @@ public class TestBackend {
         String[] tabel = {
             "users", "roles", "kategori_penjual", "kategori_produk",
             "profil_penjual", "produk", "varian_produk",
-            "keranjang", "transaksi", "pembayaran"
+            "keranjang", "transaksi", "pembayaran", "mutasi_stok"
         };
 
         try {
@@ -211,6 +214,27 @@ public class TestBackend {
                 System.out.println("    -> GAGAL load menu");
                 gagal++;
             }
+
+        } catch (Exception e) {
+            System.out.println("    -> GAGAL: " + e.getMessage());
+            gagal++;
+        }
+    }
+
+    // 6. Tes Manajemen Menu & Mutasi Stok
+    private static void tesMenuDanMutasiStok() {
+
+        System.out.println("\n[6] Tes Manajemen Menu & Mutasi Stok...");
+
+        try {
+            ManajemenMenu mm = new ManajemenMenu();
+            List<Object[]> daftarProduk = mm.getSemuaProduk();
+            System.out.println("    Total baris produk/varian : " + daftarProduk.size());
+
+            MutasiStok ms = new MutasiStok();
+            ArrayList<MutasiStok> riwayatMutasi = ms.getAll();
+            System.out.println("    Total riwayat mutasi stok : " + riwayatMutasi.size());
+            System.out.println("    -> OK");
 
         } catch (Exception e) {
             System.out.println("    -> GAGAL: " + e.getMessage());
