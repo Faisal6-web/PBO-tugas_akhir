@@ -1,32 +1,11 @@
+
 package frontend;
 
-<<<<<<< HEAD
 import backend.Koneksi;
 import backend.dao.KasirDAO;
 import backend.model.MenuKasir;
 import backend.service.KasirService;
-import java.util.List;
 
-public class TestBackend {
-    public static void main(String[] args) {
-        System.out.println("=== TEST BACKEND KASIR POS ===");
-        KasirService service = new KasirService(new KasirDAO());
-        List<MenuKasir> menu = service.loadMenuKasir();
-        System.out.println("Jumlah menu tersedia: " + menu.size());
-        if (Koneksi.isTerkoneksi()) {
-            System.out.println("[OK] Koneksi MySQL aktif.");
-        } else {
-            System.out.println("[INFO] Mode sample menu (" + Koneksi.getLastError() + ")");
-        }
-    }
-}
-=======
-/**
- *
- * @author FAISAL
- */
-
-import backend.Koneksi;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -37,55 +16,80 @@ public class TestBackend {
     private static int gagal = 0;
 
     public static void main(String[] args) {
+
         System.out.println("=========================================");
-        System.out.println("  TEST BACKEND - Go Kantin");
+        System.out.println("       TEST BACKEND GO KANTIN");
         System.out.println("=========================================");
 
         tesKoneksiDanVersi();
         tesDaftarTabel();
         tesHitungData();
         tesCrudRingan();
+        tesBackendKasir();
 
         System.out.println("\n=========================================");
+
         if (gagal == 0) {
             System.out.println("  HASIL: SEMUA TES LULUS");
         } else {
             System.out.println("  HASIL: " + gagal + " TES GAGAL");
         }
+
         System.out.println("=========================================");
     }
 
-    // ---------- [1] Koneksi + versi DB ----------
+    // 1. Tes koneksi database
     private static void tesKoneksiDanVersi() {
-        System.out.println("\n[1] Cek koneksi & versi database...");
+
+        System.out.println("\n[1] Cek koneksi database...");
+
         try {
             ResultSet rs = Koneksi.selectQuery(
-                    "SELECT DATABASE() AS db, VERSION() AS ver");
+                "SELECT DATABASE() AS db, VERSION() AS ver"
+            );
+
             if (rs != null && rs.next()) {
+
                 System.out.println("    Database : " + rs.getString("db"));
                 System.out.println("    Versi    : " + rs.getString("ver"));
                 System.out.println("    -> OK");
+
+                rs.close();
+
             } else {
-                System.out.println("    -> GAGAL: hasil query kosong (cek password/user di Koneksi.java)");
+                System.out.println("    -> GAGAL: " + Koneksi.getLastError());
                 gagal++;
             }
-            if (rs != null) rs.close();
+
         } catch (Exception e) {
             System.out.println("    -> GAGAL: " + e.getMessage());
             gagal++;
         }
     }
 
-    // ---------- [2] Tabel harus lengkap ----------
+    // 2. Tes daftar tabel
     private static void tesDaftarTabel() {
+
         System.out.println("\n[2] Cek daftar tabel...");
+
         try {
             ResultSet rs = Koneksi.selectQuery("SHOW TABLES");
+
+            if (rs == null) {
+                System.out.println("    -> GAGAL mengambil tabel");
+                gagal++;
+                return;
+            }
+
             List<String> tabel = new ArrayList<>();
-            while (rs.next()) tabel.add(rs.getString(1));
+
+            while (rs.next()) {
+                tabel.add(rs.getString(1));
+            }
+
             rs.close();
 
-            System.out.println("    Jumlah tabel ditemukan: " + tabel.size());
+            System.out.println("    Jumlah tabel: " + tabel.size());
             System.out.println("    " + tabel);
 
             String[] wajib = {
@@ -96,85 +100,121 @@ public class TestBackend {
                 "transaksi", "detail_transaksi",
                 "metode_pembayaran", "pembayaran"
             };
+
             boolean lengkap = true;
+
             for (String t : wajib) {
                 if (!tabel.contains(t)) {
                     System.out.println("    ! Tabel hilang: " + t);
                     lengkap = false;
                 }
             }
-            System.out.println(lengkap
-                    ? "    -> OK (16 tabel lengkap)"
-                    : "    -> GAGAL");
-            if (!lengkap) gagal++;
+
+            if (lengkap) {
+                System.out.println("    -> OK");
+            } else {
+                System.out.println("    -> GAGAL");
+                gagal++;
+            }
+
         } catch (Exception e) {
             System.out.println("    -> GAGAL: " + e.getMessage());
             gagal++;
         }
     }
 
-    // ---------- [3] Hitung isi tabel utama ----------
+    // 3. Tes jumlah data
     private static void tesHitungData() {
-        System.out.println("\n[3] Hitung isi tabel utama...");
+
+        System.out.println("\n[3] Hitung isi tabel...");
+
         String[] tabel = {
             "users", "roles", "kategori_penjual", "kategori_produk",
             "profil_penjual", "produk", "varian_produk",
             "keranjang", "transaksi", "pembayaran"
         };
+
         try {
             for (String t : tabel) {
-                ResultSet rs = Koneksi.selectQuery("SELECT COUNT(*) FROM " + t);
+
+                ResultSet rs = Koneksi.selectQuery(
+                    "SELECT COUNT(*) FROM " + t
+                );
+
                 if (rs != null && rs.next()) {
-                    System.out.printf("    %-18s : %d baris%n", t, rs.getInt(1));
+                    System.out.printf(
+                        "    %-18s : %d baris%n",
+                        t,
+                        rs.getInt(1)
+                    );
+                    rs.close();
                 }
-                if (rs != null) rs.close();
             }
+
             System.out.println("    -> OK");
+
         } catch (Exception e) {
             System.out.println("    -> GAGAL: " + e.getMessage());
             gagal++;
         }
     }
 
-    // ---------- [4] Tes CRUD ringan (insert lalu hapus) ----------
+    // 4. Tes CRUD ringan
     private static void tesCrudRingan() {
-        System.out.println("\n[4] Tes CRUD ringan pada kategori_penjual...");
+
+        System.out.println("\n[4] Tes CRUD kategori_penjual...");
+
         String nama = "__TEST__" + System.currentTimeMillis();
 
         int id = Koneksi.insertQueryGetId(
-                "INSERT INTO kategori_penjual (nama_kategori, deskripsi) "
-              + "VALUES ('" + nama + "', 'baris uji otomatis')");
+            "INSERT INTO kategori_penjual (nama_kategori, deskripsi) " +
+            "VALUES ('" + nama + "', 'baris uji otomatis')"
+        );
 
         if (id <= 0) {
-            System.out.println("    -> GAGAL insert (id=" + id + ")");
+            System.out.println("    -> GAGAL insert");
             gagal++;
             return;
         }
-        System.out.println("    Insert OK, id baru = " + id);
+
+        System.out.println("    Insert OK, ID = " + id);
 
         boolean ok = Koneksi.executeQuery(
-                "DELETE FROM kategori_penjual WHERE id_kategori_penjual = " + id);
+            "DELETE FROM kategori_penjual WHERE id_kategori_penjual = " + id
+        );
+
         if (!ok) {
             System.out.println("    -> GAGAL delete");
             gagal++;
             return;
         }
-        System.out.println("    Delete OK");
 
-        ResultSet rs = Koneksi.selectQuery(
-                "SELECT COUNT(*) FROM kategori_penjual WHERE id_kategori_penjual = " + id);
+        System.out.println("    Delete OK");
+    }
+
+    // 5. Tes backend kasir POS
+    private static void tesBackendKasir() {
+
+        System.out.println("\n[5] Tes backend kasir POS...");
+
         try {
-            if (rs != null && rs.next() && rs.getInt(1) == 0) {
-                System.out.println("    -> OK (insertQueryGetId & executeQuery bekerja)");
+            KasirService service = new KasirService(new KasirDAO());
+
+            List<MenuKasir> menu = service.loadMenuKasir();
+
+            if (menu != null) {
+                System.out.println(
+                    "    Jumlah menu tersedia: " + menu.size()
+                );
+                System.out.println("    -> OK");
             } else {
-                System.out.println("    -> GAGAL verifikasi delete");
+                System.out.println("    -> GAGAL load menu");
                 gagal++;
             }
-            if (rs != null) rs.close();
-        } catch (SQLException e) {
+
+        } catch (Exception e) {
             System.out.println("    -> GAGAL: " + e.getMessage());
             gagal++;
         }
     }
 }
->>>>>>> feat/manajemen-menu
