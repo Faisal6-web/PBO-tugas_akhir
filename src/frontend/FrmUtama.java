@@ -11,6 +11,7 @@ import javax.swing.*;
  * FrmUtama mewarisi (extends) JFrame dari Swing dan menyusun antarmuka
  * menggunakan objek panel lain seperti PanelKasirPOS (has-a).
  */
+// Inheritance: FrmUtama mewarisi JFrame dari javax.swing
 public class FrmUtama extends JFrame {
 
     private static final Color BG_WHITE = Color.WHITE;
@@ -34,6 +35,7 @@ public class FrmUtama extends JFrame {
     private boolean sidebarVisible = true;
     private String activeKey = "KASIR";
 
+    // Composition (has-a): FrmUtama memiliki objek PanelKasirPOS
     private PanelKasirPOS panelKasirPOS;
 
     public FrmUtama() {

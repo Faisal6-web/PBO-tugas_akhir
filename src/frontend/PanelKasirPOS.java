@@ -22,6 +22,7 @@ import javax.swing.event.DocumentListener;
  * Mewarisi JPanel untuk komponen GUI kasir dan menggunakan listener
  * (ActionListener, DocumentListener) untuk merespons interaksi pengguna.
  */
+// Inheritance: PanelKasirPOS mewarisi JPanel
 public class PanelKasirPOS extends JPanel {
 
     private static final Color BG_CANVAS = new Color(247, 247, 247);
@@ -41,6 +42,7 @@ public class PanelKasirPOS extends JPanel {
     private static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 11);
     private static final Font FONT_BOLD_SMALL = new Font("Segoe UI", Font.BOLD, 11);
 
+    // Composition & Encapsulation: PanelKasirPOS memiliki KasirService (private)
     private final KasirService kasirService;
     private final NumberFormat rupiahFmt = NumberFormat.getCurrencyInstance(Locale.of("id", "ID"));
 
@@ -145,6 +147,7 @@ public class PanelKasirPOS extends JPanel {
 
         txtCariMenu = createInputField();
         txtCariMenu.setToolTipText("Cari menu...");
+        // Event Handling: DocumentListener untuk pencarian menu secara real-time
         txtCariMenu.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {

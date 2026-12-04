@@ -16,8 +16,10 @@ import java.util.List;
  */
 public class KasirService {
 
+    // Abstraction & Dependency Inversion: bergantung pada interface IKasirDAO, bukan class konkret
     private final IKasirDAO dao;
 
+    // Dependency Injection melalui konstruktor
     public KasirService(IKasirDAO dao) {
         this.dao = dao;
     }

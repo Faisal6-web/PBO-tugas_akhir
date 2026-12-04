@@ -1,7 +1,12 @@
 package backend.model;
 
+/**
+ * Konsep PBO - Encapsulation:
+ * Seluruh atribut dibuat private agar tidak bisa diubah sembarangan dari luar class.
+ */
 public class Admin {
 
+    // Encapsulation: data disembunyikan dengan modifier private
     private long idUser;
     private String username;
     private String email;

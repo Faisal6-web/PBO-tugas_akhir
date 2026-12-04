@@ -9,7 +9,9 @@ import java.math.BigDecimal;
  */
 public class ItemNotaPOS {
 
+    // Composition (has-a): ItemNotaPOS memiliki objek MenuKasir
     private final MenuKasir menu;
+    // Encapsulation: atribut qty bersifat private
     private int qty;
 
     public ItemNotaPOS(MenuKasir menu, int qty) {

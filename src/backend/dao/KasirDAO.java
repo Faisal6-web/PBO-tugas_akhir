@@ -17,6 +17,7 @@ import java.util.List;
  */
 public class KasirDAO implements IKasirDAO {
 
+    // Polymorphism: @Override implementasi method dari interface IKasirDAO
     @Override
     public List<MenuKasir> getDaftarMenuKasir() {
         List<MenuKasir> list = new ArrayList<>();
@@ -51,6 +52,7 @@ public class KasirDAO implements IKasirDAO {
         return list;
     }
 
+    // Polymorphism: @Override implementasi transaksi pengurangan stok dari IKasirDAO
     @Override
     public boolean kurangiStokTransaksi(List<ItemNotaPOS> items) {
         Connection conn = Koneksi.getConnection();

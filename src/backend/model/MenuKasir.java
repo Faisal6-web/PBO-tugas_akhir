@@ -9,6 +9,7 @@ import java.math.BigDecimal;
  */
 public class MenuKasir {
 
+    // Encapsulation: atribut private hanya diakses lewat getter & setter
     private long idProduk;
     private long idVarianProduk;
     private String namaMenu;
@@ -49,6 +50,7 @@ public class MenuKasir {
         return stok;
     }
 
+    // Encapsulation: setter dengan validasi agar stok tetap valid (>= 0)
     public void setStok(int stok) {
         if (stok < 0) {
             throw new IllegalArgumentException("Stok tidak boleh negatif!");
