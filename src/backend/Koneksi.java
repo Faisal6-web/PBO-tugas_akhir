@@ -13,7 +13,6 @@ public class Koneksi {
     public static void bukaKoneksi() {
         try {
             if (koneksi == null || koneksi.isClosed()) {
-                // === koneksi punyamu ===
                 String url = "jdbc:mysql://localhost:3306/db_pbo_tugasakhir";
                 String user = "root";
                 String password = "pbo123";
@@ -86,7 +85,7 @@ public class Koneksi {
             Statement stmt = koneksi.createStatement();
             return stmt.executeQuery(query);
         } catch (Exception e) {
-            e.printStackTrace();
+
             return null;
         }
     }
