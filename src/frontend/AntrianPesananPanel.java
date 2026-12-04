@@ -33,9 +33,24 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
                 return false;
             }
         });
-        
-        @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+        tblAntrian.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblAntrian.getColumnModel().getColumn(2).setCellRenderer(new StatusCellRenderer());
+        tblAntrian.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                tampilkanDetail();
+                aturTombol();
+            }
+        });
+
+        btnFilterSemua.setSelected(true);
+        cmbSlot.addActionListener(e -> {
+            if (!sedangMengisiCombo) {
+                terapkanFilter();
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
     private void initComponents() {
 
         buttonGroup1 = new javax.swing.ButtonGroup();
@@ -108,15 +123,15 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
         lblJumlah.setText("jLabel1");
 
         tblAntrian.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
+                new Object[][]{
+                    {null, null, null, null},
+                    {null, null, null, null},
+                    {null, null, null, null},
+                    {null, null, null, null}
+                },
+                new String[]{
+                    "Title 1", "Title 2", "Title 3", "Title 4"
+                }
         ));
         jScrollPane1.setViewportView(tblAntrian);
 
@@ -149,104 +164,229 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnFilterSemua)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnFilterMenunggu)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnFilterDiterima)
-                                .addGap(18, 18, 18)
-                                .addComponent(BtnFilterDibuat)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnFilterSiap))
-                            .addGroup(layout.createSequentialGroup()
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(lblJudul)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(cmbSlot, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addComponent(lblJumlah)))
-                                .addGap(0, 0, Short.MAX_VALUE))))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(53, 53, 53)
-                        .addComponent(btnAksiUtama)
-                        .addGap(84, 84, 84)
-                        .addComponent(btnBatalkan)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 79, Short.MAX_VALUE)
-                        .addComponent(btnMuatUlang)
-                        .addGap(54, 54, 54)))
-                .addContainerGap())
+                                        .addGroup(layout.createSequentialGroup()
+                                                .addContainerGap()
+                                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                        .addGroup(layout.createSequentialGroup()
+                                                                .addComponent(btnFilterSemua)
+                                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                                .addComponent(btnFilterMenunggu)
+                                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                                .addComponent(btnFilterDiterima)
+                                                                .addGap(18, 18, 18)
+                                                                .addComponent(BtnFilterDibuat)
+                                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                                .addComponent(btnFilterSiap))
+                                                        .addGroup(layout.createSequentialGroup()
+                                                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                                        .addComponent(lblJudul)
+                                                                        .addGroup(layout.createSequentialGroup()
+                                                                                .addComponent(cmbSlot, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                                                .addComponent(lblJumlah)))
+                                                                .addGap(0, 0, Short.MAX_VALUE))))
+                                        .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jScrollPane3, javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addGroup(layout.createSequentialGroup()
+                                                .addGap(53, 53, 53)
+                                                .addComponent(btnAksiUtama)
+                                                .addGap(84, 84, 84)
+                                                .addComponent(btnBatalkan)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 79, Short.MAX_VALUE)
+                                                .addComponent(btnMuatUlang)
+                                                .addGap(54, 54, 54)))
+                                .addContainerGap())
         );
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblJudul)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnFilterSemua)
-                    .addComponent(btnFilterMenunggu)
-                    .addComponent(btnFilterDiterima)
-                    .addComponent(BtnFilterDibuat)
-                    .addComponent(btnFilterSiap))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cmbSlot, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblJumlah))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 236, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnAksiUtama)
-                    .addComponent(btnBatalkan)
-                    .addComponent(btnMuatUlang))
-                .addGap(64, 64, 64))
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addComponent(lblJudul)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(btnFilterSemua)
+                                        .addComponent(btnFilterMenunggu)
+                                        .addComponent(btnFilterDiterima)
+                                        .addComponent(BtnFilterDibuat)
+                                        .addComponent(btnFilterSiap))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(cmbSlot, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(lblJumlah))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 236, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(btnAksiUtama)
+                                        .addComponent(btnBatalkan)
+                                        .addComponent(btnMuatUlang))
+                                .addGap(64, 64, 64))
         );
 
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>  
+
+    @Override
+    public void setPengendali(DashboardPengendali pengendali) {
+        this.pengendali = pengendali;
+    }
+
+    @Override
+    public void saatDitampilkan() {
+        muatData();
+    }
+
+    public void muatData() {
+        try {
+            semuaPesanan = dao.ambilAktif(Sesi.getInstance().getIdProfilPenjual());
+            isiComboSlot();
+            terapkanFilter();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Antrian pesanan tidak dapat dimuat: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void isiComboSlot() {
+        Object terpilih = cmbSlot.getSelectedItem();
+        LinkedHashSet<String> slots = new LinkedHashSet<>();
+        for (Pesanan p : semuaPesanan) {
+            slots.add(p.getSlot());
+        }
+        sedangMengisiCombo = true;
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement("Semua slot jam");
+        for (String s : slots) {
+            model.addElement(s);
+        }
+        if (terpilih != null && model.getIndexOf(terpilih) >= 0) {
+            model.setSelectedItem(terpilih);
+        }
+        cmbSlot.setModel(model);
+        sedangMengisiCombo = false;
+    }
+
+    private void terapkanFilter() {
+        String slot = cmbSlot.getSelectedIndex() <= 0 ? null : (String) cmbSlot.getSelectedItem();
+        tampil.clear();
+        for (Pesanan p : semuaPesanan) {
+            if (filterStatus != null && p.getStatus() != filterStatus) {
+                continue;
+            }
+            if (slot != null && !slot.equals(p.getSlot())) {
+                continue;
+            }
+            tampil.add(p);
+        }
+
+        DefaultTableModel model = (DefaultTableModel) tblAntrian.getModel();
+        model.setRowCount(0);
+        for (Pesanan p : tampil) {
+            model.addRow(new Object[]{p.getLabelAntrian(), "#" + p.getKodeTransaksi(),
+                p.getStatus().getLabel(), p.getSlot(), p.getLabelPembayaran(),
+                p.getNamaPembeli(), p.getWaktu(), rupiah(p.getTotal())});
+        }
+        lblJumlah.setText(tampil.size() + " pesanan");
+        if (pengendali != null) {
+            pengendali.setBadgeAntrian(semuaPesanan.size());
+        }
+        tampilkanDetail();
+        aturTombol();
+    }
+
+    private Pesanan getPesananTerpilih() {
+        int baris = tblAntrian.getSelectedRow();
+        return (baris >= 0 && baris < tampil.size()) ? tampil.get(baris) : null;
+    }
+
+    private void tampilkanDetail() {
+        Pesanan p = getPesananTerpilih();
+        if (p == null) {
+            txtDetail.setText("");
+            return;
+        }
+        String br = System.lineSeparator();
+        StringBuilder sb = new StringBuilder();
+        sb.append(p.getNamaPembeli()).append(" - ").append(p.getKontak()).append(br);
+        sb.append("Dipesan pukul ").append(p.getWaktu()).append(" WIB").append(br).append(br);
+        for (ItemPesanan it : p.getItems()) {
+            sb.append(it.getQty()).append("x ").append(it.getNamaTampil())
+                    .append(" (").append(rupiah(it.getHargaSatuan())).append(")").append(br);
+        }
+        if (!p.getCatatan().isEmpty()) {
+            sb.append(br).append("Catatan: ").append(p.getCatatan());
+        }
+        txtDetail.setText(sb.toString());
+    }
+
+    private void aturTombol() {
+        Pesanan p = getPesananTerpilih();
+        String label = (p == null) ? null : p.getLabelTombolUtama();
+        btnAksiUtama.setEnabled(label != null);
+        btnAksiUtama.setText(label != null ? label : "Pilih pesanan");
+        btnBatalkan.setEnabled(p != null && p.getStatus().bisaDibatalkan());
+    }
+
+    private String rupiah(double nilai) {
+        return String.format("Rp %,.0f", nilai).replace(',', '.');
+    }
+
+    private void jalankanAksi(Pesanan p, String kodeAksi) {
+        try {
+            Sesi s = Sesi.getInstance();
+            String pesan = service.ubahStatus(s.getIdProfilPenjual(), p.getId(), kodeAksi, s.getIdUser());
+            JOptionPane.showMessageDialog(this, pesan);
+        } catch (PesananException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Gagal", JOptionPane.WARNING_MESSAGE);
+        }
+        muatData();
+    }
+
+    private void setFilter(StatusPesanan status) {
+        filterStatus = status;
+        terapkanFilter();
+    }
 
     private void btnFilterSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterSemuaActionPerformed
-        // TODO add your handling code here:
+        setFilter(null);
     }//GEN-LAST:event_btnFilterSemuaActionPerformed
 
     private void btnFilterMenungguActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterMenungguActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnFilterMenungguActionPerformed
+        setFilter(StatusPesanan.MENUNGGU_PEMBAYARAN);    }//GEN-LAST:event_btnFilterMenungguActionPerformed
 
     private void btnFilterDiterimaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterDiterimaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnFilterDiterimaActionPerformed
+        setFilter(StatusPesanan.DIBAYAR);    }//GEN-LAST:event_btnFilterDiterimaActionPerformed
 
     private void BtnFilterDibuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnFilterDibuatActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_BtnFilterDibuatActionPerformed
+        setFilter(StatusPesanan.DIPROSES);    }//GEN-LAST:event_BtnFilterDibuatActionPerformed
 
     private void btnFilterSiapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterSiapActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnFilterSiapActionPerformed
+        setFilter(StatusPesanan.SIAP_DIAMBIL);    }//GEN-LAST:event_btnFilterSiapActionPerformed
 
     private void btnAksiUtamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAksiUtamaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnAksiUtamaActionPerformed
+        Pesanan p = getPesananTerpilih();
+        if (p != null && p.getStatus().getAksiBerikutnya() != null) {
+            jalankanAksi(p, p.getStatus().getAksiBerikutnya());
+        }    }//GEN-LAST:event_btnAksiUtamaActionPerformed
 
     private void btnBatalkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalkanActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnBatalkanActionPerformed
+        Pesanan p = getPesananTerpilih();
+        if (p == null) {
+            return;
+        }
+        int jawab = JOptionPane.showConfirmDialog(this,
+                "Batalkan pesanan ini? Stok akan dikembalikan.", "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (jawab == JOptionPane.YES_OPTION) {
+            jalankanAksi(p, "batal");
+        }    }//GEN-LAST:event_btnBatalkanActionPerformed
 
     private void btnMuatUlangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatUlangActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnMuatUlangActionPerformed
+        muatData();    }//GEN-LAST:event_btnMuatUlangActionPerformed
 
     /**
      * @param args the command line arguments
