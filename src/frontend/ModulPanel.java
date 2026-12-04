@@ -1,0 +1,6 @@
+package frontend;
+
+public interface ModulPanel {
+    void setPengendali(DashboardPengendali pengendali);
+    void saatDitampilkan();
+}
