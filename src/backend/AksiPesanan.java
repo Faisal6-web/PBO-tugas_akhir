@@ -144,14 +144,18 @@ public abstract class AksiPesanan {
                         }
                     }
                 }
-                String log = "INSERT INTO stok_log (id_varian_produk, id_user, jenis_perubahan, jumlah_perubahan, "
-                        + "stok_sebelum, stok_sesudah, keterangan) VALUES (?, ?, 'pembatalan', ?, ?, ?, ?)";
+                String petugas = Sesi.getInstance().getUsername();
+                if (petugas == null || petugas.isBlank()) {
+                    petugas = "Petugas";
+                }
+                String log = "INSERT INTO mutasi_stok (id_varian_produk, jenis_mutasi, jumlah, "
+                        + "stok_sebelum, stok_sesudah, petugas, keterangan) VALUES (?, 'Pembatalan', ?, ?, ?, ?, ?)";
                 try (PreparedStatement ps = c.prepareStatement(log)) {
                     ps.setInt(1, d[0]);
-                    ps.setInt(2, idUser);
-                    ps.setInt(3, d[1]);
-                    ps.setInt(4, sesudah - d[1]);
-                    ps.setInt(5, sesudah);
+                    ps.setInt(2, d[1]);
+                    ps.setInt(3, sesudah - d[1]);
+                    ps.setInt(4, sesudah);
+                    ps.setString(5, petugas);
                     ps.setString(6, "Pembatalan " + p.getKodeTransaksi());
                     ps.executeUpdate();
                 }

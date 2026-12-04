@@ -20,6 +20,8 @@ public class FrmMutasiStok extends javax.swing.JFrame {
      */
     public FrmMutasiStok() {
         initComponents();
+        txtPetugas.setText(Sesi.getInstance().getUsername());
+        tampilkanData();
     }
 
     private void kosongkanForm() {
@@ -31,6 +33,10 @@ public class FrmMutasiStok extends javax.swing.JFrame {
     cmbJenis.setSelectedIndex(0);
     }
     
+    public void segarkan() {
+        tampilkanData();
+    }
+
     private void tampilkanData() {
 
     DefaultTableModel model =
@@ -48,8 +54,8 @@ public class FrmMutasiStok extends javax.swing.JFrame {
             m.getNamaProduk() + " / " + m.getNamaVarian(),
             m.getJenis(),
             m.getJumlah(),
-            m.getStokSebelum(),
-            m.getStokSesudah(),
+            m.getStokSebelum() < 0 ? "-" : m.getStokSebelum(),
+            m.getStokSesudah() < 0 ? "-" : m.getStokSesudah(),
             m.getPetugas(),
             m.getKeterangan()
         };
@@ -82,8 +88,8 @@ public class FrmMutasiStok extends javax.swing.JFrame {
             m.getNamaProduk() + " / " + m.getNamaVarian(),
             m.getJenis(),
             m.getJumlah(),
-            m.getStokSebelum(),
-            m.getStokSesudah(),
+            m.getStokSebelum() < 0 ? "-" : m.getStokSebelum(),
+            m.getStokSesudah() < 0 ? "-" : m.getStokSesudah(),
             m.getPetugas(),
             m.getKeterangan()
         };
@@ -330,14 +336,26 @@ public class FrmMutasiStok extends javax.swing.JFrame {
             return;
         }
 
-        JOptionPane.showMessageDialog(this,
-                "Data mutasi berhasil divalidasi!",
-                "Berhasil",
-                JOptionPane.INFORMATION_MESSAGE);
+        MutasiStok mutasi = new MutasiStok(
+                idVarian,
+                cmbJenis.getSelectedItem().toString(),
+                jumlah,
+                0,
+                0,
+                txtPetugas.getText().trim(),
+                txtKeterangan.getText().trim());
+        String pesan = mutasi.simpanDanUbahStok();
+        JOptionPane.showMessageDialog(this, pesan, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        kosongkanForm();
+        txtPetugas.setText(Sesi.getInstance().getUsername());
+        tampilkanData();
 
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(this,
                 "ID Varian dan Jumlah harus berupa angka!");
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                e.getMessage(), "Mutasi stok", JOptionPane.ERROR_MESSAGE);
     }
     }//GEN-LAST:event_btnSimpanActionPerformed
 

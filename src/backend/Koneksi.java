@@ -39,7 +39,6 @@ public class Koneksi {
         }
     }
 
-    // CEK KONEKSI
     public static boolean isTerkoneksi() {
         bukaKoneksi();
 

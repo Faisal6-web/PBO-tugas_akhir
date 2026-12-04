@@ -1,13 +1,15 @@
 package frontend;
 
+import backend.Sesi;
 import backend.model.Admin;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.*;
 
-public class FrmUtama extends JFrame {
-
+public class FrmUtama extends JFrame implements DashboardPengendali {
+    
+    
     private static final Color BG_WHITE = Color.WHITE;
     private static final Color BG_ACTIVE_MENU = new Color(238, 238, 238);
     private static final Color BG_BOX = new Color(245, 245, 245);
@@ -30,6 +32,11 @@ public class FrmUtama extends JFrame {
     private String activeKey = "KASIR";
 
     private PanelKasirPOS panelKasirPOS;
+    private AntrianPesananPanel panelAntrian;
+    private PanelDashboardAnalitik panelDashboard;
+    private FrmManajemenMenu frmMenu;
+    private FrmMutasiStok frmMutasi;
+    private FrmTransaksi frmTransaksi;
 
     public FrmUtama() {
         this(createDefaultAdmin());
@@ -37,6 +44,9 @@ public class FrmUtama extends JFrame {
 
     public FrmUtama(Admin adminLogin) {
         this.adminLogin = adminLogin;
+        Sesi sesi = Sesi.getInstance();
+        sesi.setIdUser((int) adminLogin.getIdUser());
+        sesi.setUsername(adminLogin.getUsername());
         initUI();
     }
 
@@ -61,7 +71,18 @@ public class FrmUtama extends JFrame {
         rightArea.add(buildTopBar(), BorderLayout.NORTH);
 
         panelKasirPOS = new PanelKasirPOS();
+        panelAntrian = new AntrianPesananPanel();
+        panelAntrian.setPengendali(this);
+        panelDashboard = new PanelDashboardAnalitik();
+        frmMenu = new FrmManajemenMenu();
+        frmMutasi = new FrmMutasiStok();
+        frmTransaksi = new FrmTransaksi();
+        contentPanel.add(panelDashboard, "DASHBOARD");
         contentPanel.add(panelKasirPOS, "KASIR");
+        contentPanel.add(bungkus(panelAntrian), "ANTREAN");
+        contentPanel.add(bungkus(frmMenu), "MENU_STOK");
+        contentPanel.add(bungkus(frmMutasi), "MUTASI");
+        contentPanel.add(bungkus(frmTransaksi), "LAPORAN");
         rightArea.add(contentPanel, BorderLayout.CENTER);
 
         add(rightArea, BorderLayout.CENTER);
@@ -87,14 +108,14 @@ public class FrmUtama extends JFrame {
         navPanel.setLayout(new BoxLayout(navPanel, BoxLayout.Y_AXIS));
         navPanel.setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
 
-        addSidebarButton(navPanel, "DASHBOARD", "Dashboard Analitik", false);
+        addSidebarButton(navPanel, "DASHBOARD", "Dashboard Analitik", true);
         addSidebarButton(navPanel, "KASIR", "Kasir POS & Scan QR", true);
-        addSidebarButton(navPanel, "ANTREAN", "Antrean Pesanan   [4]", false);
-        addSidebarButton(navPanel, "MENU_STOK", "Manajemen Menu & Stok", false);
-        addSidebarButton(navPanel, "MUTASI", "Mutasi Stok", false);
-        addSidebarButton(navPanel, "LAPORAN", "Laporan Transaksi", false);
-        addSidebarButton(navPanel, "PENGATURAN_STAND", "Pengaturan Stand", false);
-        addSidebarButton(navPanel, "PROFIL_AKUN", "Profil Akun", false);
+        addSidebarButton(navPanel, "ANTREAN", "Antrean Pesanan", true);
+        addSidebarButton(navPanel, "MENU_STOK", "Manajemen Menu & Stok", true);
+        addSidebarButton(navPanel, "MUTASI", "Mutasi Stok", true);
+        addSidebarButton(navPanel, "LAPORAN", "Laporan Transaksi", true);
+        // addSidebarButton(navPanel, "PENGATURAN_STAND", "Pengaturan Stand", false);
+        // addSidebarButton(navPanel, "PROFIL_AKUN", "Profil Akun", false);
         addSidebarButton(navPanel, "LOGOUT", "Logout", false);
 
         sb.add(navPanel, BorderLayout.CENTER);
@@ -261,6 +282,49 @@ public class FrmUtama extends JFrame {
             b.setFont(isActive ? FONT_MENU_BOLD : FONT_MENU);
         }
         contentCards.show(contentPanel, key);
+        switch (key) {
+            case "DASHBOARD" -> panelDashboard.muatDataDashboard();
+            case "KASIR" -> panelKasirPOS.loadMenu();
+            case "ANTREAN" -> panelAntrian.saatDitampilkan();
+            case "MENU_STOK" -> frmMenu.segarkan();
+            case "MUTASI" -> frmMutasi.segarkan();
+            case "LAPORAN" -> frmTransaksi.segarkan();
+            default -> {
+            }
+        }
+    }
+
+    private JPanel bungkus(JFrame form) {
+        form.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        Container isi = form.getContentPane();
+        form.setContentPane(new JPanel());
+        JPanel kartu = new JPanel(new BorderLayout());
+        kartu.add(isi, BorderLayout.CENTER);
+        return kartu;
+    }
+
+    @Override
+    public void bukaMenu(String kodeMenu) {
+        JButton btn = menuButtons.get(kodeMenu);
+        if (btn != null) {
+            btn.doClick();
+        }
+    }
+
+    @Override
+    public void setBadgeAntrian(int jumlah) {
+        JButton btn = menuButtons.get("ANTREAN");
+        if (btn != null) {
+            btn.setText("Antrean Pesanan   [" + jumlah + "]");
+        }
+    }
+
+    @Override
+    public void segarkanInfoStand() {
+    }
+
+    @Override
+    public void segarkanPengguna() {
     }
 
     public static void main(String[] args) {

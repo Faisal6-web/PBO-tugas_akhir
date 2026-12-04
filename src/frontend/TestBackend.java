@@ -8,7 +8,6 @@ import backend.model.MenuKasir;
 import backend.service.KasirService;
 
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 

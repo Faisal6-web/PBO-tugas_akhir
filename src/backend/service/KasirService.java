@@ -44,7 +44,7 @@ public class KasirService {
         }
 
         if (Koneksi.isTerkoneksi() && !dao.getDaftarMenuKasir().isEmpty()) {
-            boolean ok = dao.kurangiStokTransaksi(items);
+            boolean ok = dao.kurangiStokTransaksi(items, metodeBayar, total);
             if (!ok) {
                 throw new IllegalStateException("Gagal memperbarui stok di database!");
             }

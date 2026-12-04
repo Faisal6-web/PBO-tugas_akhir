@@ -2,8 +2,10 @@ package frontend;
 
 import backend.*;
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
@@ -22,6 +24,12 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
     public AntrianPesananPanel() {
         initComponents();
         siapkanTabel();
+        btnFilterSemua.setSelected(true);
+        cmbSlot.addActionListener(e -> {
+            if (!sedangMengisiCombo) {
+                terapkanFilter();
+            }
+        });
         muatData();
     }
 
@@ -34,15 +42,14 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
             }
         });
         tblAntrian.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblAntrian.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                tampilkanDetail();
+            }
+        });
     }
-        
-        private void muatData() {
-        DefaultTableModel model = (DefaultTableModel) tblAntrian.getModel();
-        model.setRowCount(0);
-        lblJumlah.setText("Total: " + tampil.size() + " pesanan");
-    }
-        
-        @SuppressWarnings("unchecked")
+   
+
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -225,36 +232,212 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnFilterSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterSemuaActionPerformed
-        // TODO add your handling code here:
+        if (btnFilterSemua.isSelected()) {
+            filterStatus = null;
+            terapkanFilter();
+        }
     }//GEN-LAST:event_btnFilterSemuaActionPerformed
 
     private void btnFilterMenungguActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterMenungguActionPerformed
-        // TODO add your handling code here:
+        if (btnFilterMenunggu.isSelected()) {
+            filterStatus = StatusPesanan.MENUNGGU_PEMBAYARAN;
+            terapkanFilter();
+        }
     }//GEN-LAST:event_btnFilterMenungguActionPerformed
 
     private void btnFilterDiterimaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterDiterimaActionPerformed
-        // TODO add your handling code here:
+        if (btnFilterDiterima.isSelected()) {
+            filterStatus = StatusPesanan.DIBAYAR;
+            terapkanFilter();
+        }
     }//GEN-LAST:event_btnFilterDiterimaActionPerformed
 
     private void BtnFilterDibuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnFilterDibuatActionPerformed
-        // TODO add your handling code here:
+        if (BtnFilterDibuat.isSelected()) {
+            filterStatus = StatusPesanan.DIPROSES;
+            terapkanFilter();
+        }
     }//GEN-LAST:event_BtnFilterDibuatActionPerformed
 
     private void btnFilterSiapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterSiapActionPerformed
-        // TODO add your handling code here:
+        if (btnFilterSiap.isSelected()) {
+            filterStatus = StatusPesanan.SIAP_DIAMBIL;
+            terapkanFilter();
+        }
     }//GEN-LAST:event_btnFilterSiapActionPerformed
 
     private void btnAksiUtamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAksiUtamaActionPerformed
-        // TODO add your handling code here:
+        Pesanan p = pesananTerpilih();
+        if (p == null) {
+            return;
+        }
+        String aksi = p.getStatus().getAksiBerikutnya();
+        if (aksi == null) {
+            JOptionPane.showMessageDialog(this, "Pesanan ini tidak punya aksi berikutnya.");
+            return;
+        }
+        jalankanAksi(p, aksi);
     }//GEN-LAST:event_btnAksiUtamaActionPerformed
 
     private void btnBatalkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalkanActionPerformed
-        // TODO add your handling code here:
+        Pesanan p = pesananTerpilih();
+        if (p == null) {
+            return;
+        }
+        if (!p.getStatus().bisaDibatalkan()) {
+            JOptionPane.showMessageDialog(this, "Pesanan dengan status ini tidak bisa dibatalkan.");
+            return;
+        }
+        int res = JOptionPane.showConfirmDialog(this,
+                "Batalkan pesanan " + p.getKodeTransaksi() + "?",
+                "Batalkan pesanan", JOptionPane.YES_NO_OPTION);
+        if (res == JOptionPane.YES_OPTION) {
+            jalankanAksi(p, "batal");
+        }
     }//GEN-LAST:event_btnBatalkanActionPerformed
 
     private void btnMuatUlangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatUlangActionPerformed
-        // TODO add your handling code here:
+        muatData();
     }//GEN-LAST:event_btnMuatUlangActionPerformed
+
+    @Override
+    public void setPengendali(DashboardPengendali pengendali) {
+        this.pengendali = pengendali;
+        if (pengendali != null) {
+            pengendali.setBadgeAntrian(semuaPesanan.size());
+        }
+    }
+
+    @Override
+    public void saatDitampilkan() {
+        muatData();
+    }
+
+    private void muatData() {
+        try {
+            semuaPesanan = dao.ambilAktif(Sesi.getInstance().getIdProfilPenjual());
+        } catch (SQLException ex) {
+            semuaPesanan = new ArrayList<>();
+            JOptionPane.showMessageDialog(this, "Gagal memuat antrean: " + ex.getMessage(),
+                    "Database", JOptionPane.ERROR_MESSAGE);
+        }
+        isiComboSlot();
+        terapkanFilter();
+        if (pengendali != null) {
+            pengendali.setBadgeAntrian(semuaPesanan.size());
+        }
+    }
+
+    private void isiComboSlot() {
+        String dipilih = cmbSlot.getSelectedItem() == null ? "Semua slot" : cmbSlot.getSelectedItem().toString();
+        sedangMengisiCombo = true;
+        LinkedHashSet<String> slot = new LinkedHashSet<>();
+        for (Pesanan p : semuaPesanan) {
+            if (p.getSlot() != null && !p.getSlot().isBlank()) {
+                slot.add(p.getSlot());
+            }
+        }
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement("Semua slot");
+        for (String s : slot) {
+            model.addElement(s);
+        }
+        cmbSlot.setModel(model);
+        cmbSlot.setSelectedItem(dipilih);
+        if (cmbSlot.getSelectedIndex() < 0) {
+            cmbSlot.setSelectedIndex(0);
+        }
+        sedangMengisiCombo = false;
+    }
+
+    private void terapkanFilter() {
+        String slot = cmbSlot.getSelectedItem() == null ? "Semua slot" : cmbSlot.getSelectedItem().toString();
+        tampil = new ArrayList<>();
+        for (Pesanan p : semuaPesanan) {
+            if (filterStatus != null && p.getStatus() != filterStatus) {
+                continue;
+            }
+            if (!"Semua slot".equals(slot) && !slot.equals(p.getSlot())) {
+                continue;
+            }
+            tampil.add(p);
+        }
+
+        DefaultTableModel model = (DefaultTableModel) tblAntrian.getModel();
+        model.setRowCount(0);
+        java.text.NumberFormat rupiah = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
+        rupiah.setMaximumFractionDigits(0);
+        for (Pesanan p : tampil) {
+            model.addRow(new Object[]{
+                p.getLabelAntrian(),
+                p.getKodeTransaksi(),
+                p.getStatus().getLabel(),
+                p.getSlot(),
+                p.getLabelPembayaran(),
+                p.getNamaPembeli(),
+                p.getWaktu(),
+                rupiah.format(p.getTotal())
+            });
+        }
+        lblJumlah.setText(tampil.size() + " pesanan");
+        txtDetail.setText("");
+        btnAksiUtama.setText("Pilih Pesanan");
+        btnAksiUtama.setEnabled(false);
+        btnBatalkan.setEnabled(false);
+    }
+
+    private void tampilkanDetail() {
+        Pesanan p = pesananTerpilih();
+        if (p == null) {
+            txtDetail.setText("");
+            btnAksiUtama.setText("Pilih Pesanan");
+            btnAksiUtama.setEnabled(false);
+            btnBatalkan.setEnabled(false);
+            return;
+        }
+        java.text.NumberFormat rupiah = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
+        rupiah.setMaximumFractionDigits(0);
+        StringBuilder sb = new StringBuilder();
+        sb.append(p.getLabelAntrian()).append("  ").append(p.getKodeTransaksi()).append('\n');
+        sb.append("Status: ").append(p.getStatus().getLabel()).append('\n');
+        sb.append("Pembeli: ").append(p.getNamaPembeli()).append(" (").append(p.getKontak()).append(")\n");
+        sb.append("Ambil: ").append(p.getSlot()).append(" | ").append(p.getWaktu()).append('\n');
+        sb.append("Pembayaran: ").append(p.getLabelPembayaran()).append('\n');
+        if (p.getCatatan() != null && !p.getCatatan().isBlank()) {
+            sb.append("Catatan: ").append(p.getCatatan()).append('\n');
+        }
+        sb.append("\nItem:\n");
+        for (ItemPesanan item : p.getItems()) {
+            sb.append("- ").append(item.getQty()).append("x ").append(item.getNamaTampil())
+                    .append("  ").append(rupiah.format(item.getSubtotal())).append('\n');
+        }
+        sb.append("\nTotal: ").append(rupiah.format(p.getTotal()));
+        txtDetail.setText(sb.toString());
+
+        String label = p.getLabelTombolUtama();
+        btnAksiUtama.setText(label == null ? "Tidak ada aksi" : label);
+        btnAksiUtama.setEnabled(label != null);
+        btnBatalkan.setEnabled(p.getStatus().bisaDibatalkan());
+    }
+
+    private Pesanan pesananTerpilih() {
+        int baris = tblAntrian.getSelectedRow();
+        if (baris < 0 || baris >= tampil.size()) {
+            return null;
+        }
+        return tampil.get(baris);
+    }
+
+    private void jalankanAksi(Pesanan p, String kodeAksi) {
+        try {
+            Sesi sesi = Sesi.getInstance();
+            String pesan = service.ubahStatus(sesi.getIdProfilPenjual(), p.getId(), kodeAksi, sesi.getIdUser());
+            JOptionPane.showMessageDialog(this, pesan);
+            muatData();
+        } catch (PesananException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Antrean", JOptionPane.WARNING_MESSAGE);
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -312,13 +495,4 @@ public class AntrianPesananPanel extends javax.swing.JFrame implements ModulPane
     private javax.swing.JTextArea txtDetail;
     // End of variables declaration//GEN-END:variables
 
-    @Override
-    public void setPengendali(DashboardPengendali pengendali) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
-    public void saatDitampilkan() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
 }

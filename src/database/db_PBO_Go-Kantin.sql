@@ -169,6 +169,23 @@ CREATE TABLE IF NOT EXISTS `varian_produk` (
   CONSTRAINT `varian_produk_chk_3` CHECK ((`batas_stok_minimum` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS mutasi_stok (
+    id_mutasi BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_varian_produk BIGINT NOT NULL,
+    jenis_mutasi VARCHAR(30) NOT NULL,
+    jumlah INT NOT NULL,
+    stok_sebelum INT NOT NULL,
+    stok_sesudah INT NOT NULL,
+    petugas VARCHAR(100) NOT NULL,
+    keterangan TEXT,
+    waktu_mutasi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_mutasi_varian (id_varian_produk),
+    CONSTRAINT fk_mutasi_stok_varian
+        FOREIGN KEY (id_varian_produk)
+        REFERENCES varian_produk(id_varian_produk)
+        ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS keranjang (
     id_keranjang BIGINT NOT NULL AUTO_INCREMENT,
     id_user BIGINT NOT NULL UNIQUE,
