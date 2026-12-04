@@ -1,6 +1,7 @@
 package backend.dao;
 
 import backend.Koneksi;
+import backend.Sesi;
 import backend.model.ItemNotaPOS;
 import backend.model.MenuKasir;
 import java.sql.Connection;
@@ -50,19 +51,49 @@ public class KasirDAO implements IKasirDAO {
         Connection conn = Koneksi.getConnection();
         if (conn == null) return false;
 
-        String sql = "UPDATE varian_produk SET stok = stok - ? WHERE id_varian_produk = ? AND stok >= ?";
+        String sqlStok = "SELECT stok FROM varian_produk WHERE id_varian_produk = ? FOR UPDATE";
+        String sqlUpdate = "UPDATE varian_produk SET stok = stok - ? WHERE id_varian_produk = ? AND stok >= ?";
+        String sqlMutasi = "INSERT INTO mutasi_stok (id_varian_produk, jenis_mutasi, jumlah, "
+                + "stok_sebelum, stok_sesudah, petugas, keterangan) VALUES (?, 'Keluar', ?, ?, ?, ?, ?)";
+        String petugas = Sesi.getInstance().getUsername();
+        if (petugas == null || petugas.isBlank()) {
+            petugas = "Kasir";
+        }
         try {
             conn.setAutoCommit(false);
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            try (PreparedStatement ambil = conn.prepareStatement(sqlStok);
+                 PreparedStatement ubah = conn.prepareStatement(sqlUpdate);
+                 PreparedStatement catat = conn.prepareStatement(sqlMutasi)) {
                 for (ItemNotaPOS item : items) {
-                    ps.setInt(1, item.getQty());
-                    ps.setLong(2, item.getMenu().getIdVarianProduk());
-                    ps.setInt(3, item.getQty());
-                    int updated = ps.executeUpdate();
-                    if (updated == 0) {
+                    long idVarian = item.getMenu().getIdVarianProduk();
+                    int qty = item.getQty();
+                    ambil.setLong(1, idVarian);
+                    int sebelum;
+                    try (ResultSet rs = ambil.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                        sebelum = rs.getInt("stok");
+                    }
+                    if (sebelum < qty) {
                         conn.rollback();
                         return false;
                     }
+                    ubah.setInt(1, qty);
+                    ubah.setLong(2, idVarian);
+                    ubah.setInt(3, qty);
+                    if (ubah.executeUpdate() == 0) {
+                        conn.rollback();
+                        return false;
+                    }
+                    catat.setLong(1, idVarian);
+                    catat.setInt(2, qty);
+                    catat.setInt(3, sebelum);
+                    catat.setInt(4, sebelum - qty);
+                    catat.setString(5, petugas);
+                    catat.setString(6, "Penjualan kasir");
+                    catat.executeUpdate();
                 }
             }
             conn.commit();
