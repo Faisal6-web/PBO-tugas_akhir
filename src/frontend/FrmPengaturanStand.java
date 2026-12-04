@@ -17,8 +17,13 @@ public class FrmPengaturanStand extends javax.swing.JFrame {
      * Creates new form FrmPengaturanStand
      */
     public FrmPengaturanStand() {
-        initComponents();
-    }
+    initComponents();
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblPengaturanStand.getModel();
+
+    model.setRowCount(0);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
