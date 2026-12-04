@@ -9,9 +9,7 @@ public class DashboardBackend {
 
     public DashboardData getRingkasanHariIni() {
         DashboardData data = new DashboardData();
-        Koneksi.bukaKoneksi();
-        Koneksi.bukaKoneksi();
-        Connection conn = Koneksi.koneksi;
+        Connection conn = Koneksi.getConnection();
 
         if (conn == null) {
             System.err.println("Koneksi database gagal!");

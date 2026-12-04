@@ -68,10 +68,12 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
         panelKasirPOS = new PanelKasirPOS();
         panelAntrian = new AntrianPesananPanel();
         panelAntrian.setPengendali(this);
+        contentPanel.add(new PanelDashboardAnalitik(), "DASHBOARD");
         contentPanel.add(panelKasirPOS, "KASIR");
         contentPanel.add(bungkus(panelAntrian), "ANTREAN");
         contentPanel.add(bungkus(new FrmManajemenMenu()), "MENU_STOK");
         contentPanel.add(bungkus(new FrmMutasiStok()), "MUTASI");
+        contentPanel.add(bungkus(new FrmTransaksi()), "LAPORAN");
         rightArea.add(contentPanel, BorderLayout.CENTER);
 
         add(rightArea, BorderLayout.CENTER);
@@ -97,12 +99,12 @@ public class FrmUtama extends JFrame implements DashboardPengendali {
         navPanel.setLayout(new BoxLayout(navPanel, BoxLayout.Y_AXIS));
         navPanel.setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
 
-        addSidebarButton(navPanel, "DASHBOARD", "Dashboard Analitik", false);
+        addSidebarButton(navPanel, "DASHBOARD", "Dashboard Analitik", true);
         addSidebarButton(navPanel, "KASIR", "Kasir POS & Scan QR", true);
         addSidebarButton(navPanel, "ANTREAN", "Antrean Pesanan", true);
         addSidebarButton(navPanel, "MENU_STOK", "Manajemen Menu & Stok", true);
         addSidebarButton(navPanel, "MUTASI", "Mutasi Stok", true);
-        addSidebarButton(navPanel, "LAPORAN", "Laporan Transaksi", false);
+        addSidebarButton(navPanel, "LAPORAN", "Laporan Transaksi", true);
         addSidebarButton(navPanel, "PENGATURAN_STAND", "Pengaturan Stand", false);
         addSidebarButton(navPanel, "PROFIL_AKUN", "Profil Akun", false);
         addSidebarButton(navPanel, "LOGOUT", "Logout", false);
